@@ -11,6 +11,12 @@ __pycache__/
 *.npz
 *.pt
 
+# Raw downloaded observation caches (regenerable via the pipelines; large)
+**/mast_dl/
+**/mast_cache/
+**/mast/
+**/mastDownload/
+
 # Secrets — never commit credentials
 .ghtoken
 *.token

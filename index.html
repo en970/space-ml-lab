@@ -113,15 +113,21 @@ under <span class="mono">docs/</span>.</p>
 </div>
 
 <div class="proj">
-  <h3>P4 — TESS &ldquo;weird star&rdquo; hunter <span class="tag">plan</span></h3>
-  <p>Autoencoder + isolation-forest anomaly detection on TESS light curves to find aperiodic,
-  unexplained variables. <a href="projects/p4-tess-weird-stars/">README</a></p>
+  <h3>P4 — TESS anomalous light-curve search <span class="tag done">working · 129 anomalies flagged</span></h3>
+  <p>A 1-D convolutional autoencoder plus Isolation Forest ranks the most unusual light curves among
+  700 real TESS (QLP) targets in Sector&nbsp;67; the ranking surfaces high-amplitude variables, deep
+  dippers, and high-scatter stars.</p>
+  <p class="links"><a href="projects/p4-tess-weird-stars/site/index.html">Read the report</a>
+     <a href="projects/p4-tess-weird-stars/">Code &amp; README</a></p>
 </div>
 
 <div class="proj">
-  <h3>P5 — TESS monotransit planet search <span class="tag">plan</span></h3>
-  <p>A 1-D CNN, trained by synthetic transit injection, for single-transit long-period planets
-  that periodic search misses. <a href="projects/p5-tess-monotransit/">README</a></p>
+  <h3>P5 — TESS single-transit planet search <span class="tag done">working · ROC-AUC 0.998</span></h3>
+  <p>A 1-D CNN trained by synthetic <span class="mono">batman</span> transit injection detects
+  single-transit (monotransit) events that periodic search misses; held-out ROC-AUC&nbsp;0.998 with a
+  full injection-recovery analysis.</p>
+  <p class="links"><a href="projects/p5-tess-monotransit/site/index.html">Read the report</a>
+     <a href="projects/p5-tess-monotransit/">Code &amp; README</a></p>
 </div>
 
 <h2>Repository</h2>

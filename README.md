@@ -31,8 +31,8 @@ The supporting survey and the publication pathways are documented in
 | P3 | [Solar radio burst detection](projects/p3-solar-radio-bursts/) | Dynamic spectra (image) | High | Working — CNN, validation AUC approx. 0.83 (local) |
 | P1 | [Star clusters in Gaia DR3](projects/p1-gaia-star-clusters/) | Astrometric catalogue | Medium | Working — recovers NGC 2516 (1,618 members) |
 | P2 | [Anomaly detection in spectra](projects/p2-spherex-anomaly/) | Optical/NIR spectra | High | Working — 3.1x emission-line enrichment (SDSS) |
-| P4 | [TESS unusual-variable search](projects/p4-tess-weird-stars/) | Light curves | High | Design |
-| P5 | [TESS monotransit search](projects/p5-tess-monotransit/) | Light curves | Medium-high | Design |
+| P4 | [TESS anomalous light-curve search](projects/p4-tess-weird-stars/) | Light curves | High | Working — 129 anomalies flagged in 700 TESS QLP light curves |
+| P5 | [TESS single-transit search](projects/p5-tess-monotransit/) | Light curves | Medium-high | Working — synthetic-injection CNN, held-out ROC-AUC 0.998 |
 
 Each project directory contains a `README.md` describing how to build and run it from scratch,
 and a `site/index.html` report. Projects marked *Working* contain runnable code and real results;
@@ -56,8 +56,8 @@ space-ml-lab/
     p3-solar-radio-bursts/   working: CNN on e-CALLISTO dynamic spectra
     p1-gaia-star-clusters/   working: HDBSCAN + UMAP on Gaia DR3
     p2-spherex-anomaly/      working: autoencoder + Isolation Forest on spectra
-    p4-tess-weird-stars/     design
-    p5-tess-monotransit/     design
+    p4-tess-weird-stars/     working: convolutional autoencoder + Isolation Forest on TESS
+    p5-tess-monotransit/     working: 1-D CNN + synthetic transit injection on TESS
 ```
 
 Each working project directory holds `README.md`, `src/` (runnable code), `outputs/` (result

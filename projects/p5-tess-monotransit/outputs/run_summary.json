@@ -1,0 +1,206 @@
+{
+  "description": "Single-transit (monotransit) detection in TESS light curves with a 1-D CNN trained by synthetic batman transit injection.",
+  "data": {
+    "n_background_lightcurves": 32,
+    "n_background_windows": 324,
+    "n_stars": 16,
+    "stars": [
+      "136916387",
+      "176521059",
+      "213041474",
+      "234501204",
+      "283722336",
+      "301051051",
+      "307624961",
+      "35055332",
+      "352402781",
+      "374859347",
+      "37748347",
+      "389198736",
+      "419015728",
+      "422478973",
+      "454082369",
+      "67772871"
+    ],
+    "window_days": 2.0,
+    "resampled_length": 512
+  },
+  "split": {
+    "train_stars": [
+      "136916387",
+      "176521059",
+      "283722336",
+      "301051051",
+      "307624961",
+      "35055332",
+      "352402781",
+      "374859347",
+      "419015728",
+      "422478973",
+      "454082369",
+      "67772871"
+    ],
+    "test_stars": [
+      "213041474",
+      "234501204",
+      "37748347",
+      "389198736"
+    ],
+    "n_train_windows": 244,
+    "n_test_windows": 80
+  },
+  "dataset": {
+    "n_train": 6000,
+    "n_test": 4000,
+    "n_pos_train": 3000,
+    "n_neg_train": 3000,
+    "n_pos_test": 2500,
+    "n_neg_test": 1500,
+    "pos_snr_pctl_5_50_95": [
+      8.635,
+      77.675,
+      737.169
+    ]
+  },
+  "cnn": {
+    "device": "mps",
+    "epochs": 30,
+    "batch": 128,
+    "lr": 0.001,
+    "final_train_loss": 0.014251283780982097,
+    "final_val_loss": 0.05158694088459015
+  },
+  "results": {
+    "roc_auc": 0.9979477333333334,
+    "operating_target_fpr": 0.01,
+    "operating_threshold": 0.7488877773284912,
+    "operating_achieved_fpr": 0.016,
+    "completeness_at_operating_point": 0.9768,
+    "recovery_vs_snr": [
+      {
+        "snr": 4.0,
+        "recovery": 0.3333333333333333,
+        "err": 0.12171612389003691,
+        "n": 15
+      },
+      {
+        "snr": 6.0,
+        "recovery": 0.5,
+        "err": 0.06804138174397717,
+        "n": 54
+      },
+      {
+        "snr": 8.0,
+        "recovery": 0.8170731707317073,
+        "err": 0.0426935484362087,
+        "n": 82
+      },
+      {
+        "snr": 10.5,
+        "recovery": 0.9708029197080292,
+        "err": 0.014383844037744332,
+        "n": 137
+      },
+      {
+        "snr": 14.0,
+        "recovery": 0.9933333333333333,
+        "err": 0.006644407283433823,
+        "n": 150
+      },
+      {
+        "snr": 19.0,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 158
+      },
+      {
+        "snr": 26.0,
+        "recovery": 0.9939759036144579,
+        "err": 0.00600592410768134,
+        "n": 166
+      },
+      {
+        "snr": 37.5,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 210
+      },
+      {
+        "snr": 72.5,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 404
+      }
+    ],
+    "recovery_vs_depth_ppm": [
+      {
+        "depth_ppm": 130.76971331010887,
+        "recovery": 0.8127659574468085,
+        "err": 0.025447271798123658,
+        "n": 235
+      },
+      {
+        "depth_ppm": 211.24464507405247,
+        "recovery": 0.9496124031007752,
+        "err": 0.01361837093951778,
+        "n": 258
+      },
+      {
+        "depth_ppm": 341.2433884185384,
+        "recovery": 0.9957805907172996,
+        "err": 0.004210498165503778,
+        "n": 237
+      },
+      {
+        "depth_ppm": 551.2426130307099,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 230
+      },
+      {
+        "depth_ppm": 890.4741563761149,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 261
+      },
+      {
+        "depth_ppm": 1438.4668464111971,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 268
+      },
+      {
+        "depth_ppm": 2323.6910958145777,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 222
+      },
+      {
+        "depth_ppm": 3753.6772726039253,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 258
+      },
+      {
+        "depth_ppm": 6063.668743337809,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 281
+      },
+      {
+        "depth_ppm": 9795.215720137265,
+        "recovery": 1.0,
+        "err": 0.0,
+        "n": 250
+      }
+    ]
+  },
+  "scan": {
+    "scanned_lightcurves": [],
+    "n_windows_scanned": 0,
+    "n_candidates_above_threshold": 0,
+    "full_lc_injection_recovered": null
+  },
+  "note": "Transits are SYNTHETIC (batman); stellar backgrounds are REAL TESS SPOC light curves. Candidates require standard vetting.",
+  "runtime_seconds": 117.0
+}
