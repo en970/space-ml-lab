@@ -2,6 +2,8 @@
 
 > **📄 Read the reports online (GitHub Pages) → [en970.github.io/space-ml-lab](https://en970.github.io/space-ml-lab/)**
 > — formal, illustrated project reports with rendered mathematics and references.
+>
+> **📕 Or download the full technical report (LaTeX, PDF, 26 pp) → [`reports/space-ml-lab-reports.pdf`](reports/space-ml-lab-reports.pdf)**
 
 A personal research laboratory aimed at making **genuine scientific contributions** using
 open space data (NASA/ESA archives, raw stellar data, signals from space).
