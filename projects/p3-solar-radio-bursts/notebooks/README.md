@@ -16,13 +16,13 @@ were tested end-to-end.
 
 ---
 
-## ❓ "How does the data get to Colab?" — 3 options
+## "How does the data get to Colab?" — 3 options
 
 Colab is a cloud machine with its own fast internet. **You do not need to transfer large files
 from your computer** — the cleanest option is to have the notebook download the data onto
 Colab itself.
 
-### Option A — the notebook downloads the data itself (what this notebook does) ✅ recommended
+### Option A — the notebook downloads the data itself (what this notebook does) recommended
 It pulls FITS files directly from the e-CALLISTO server into Colab via `requests`. Zero setup,
 always current. Files are small (~200 KB), so a few hundred take minutes.
 

@@ -4,11 +4,11 @@
 
 | Person | Age | What they did | Data | AI? | Recognition |
 |--------|-----|---------------|------|-----|-------------|
-| **Matteo Paz** | 18 | Scanned the ~200 TB NEOWISE archive, found **1.5M new variable objects**, single-author AJ paper | NEOWISE (WISE) IR | ✅ (Fourier+wavelet ML) | **Regeneron STS 1st — \$250,000**; hired at IPAC |
-| **Franklin Wang** | 17 | **6 new near-Earth asteroids**, a CNN trained on synthetic streaks | ZTF images | ✅ (CNN) | ISEF Physics 1st + **MNRAS paper** |
+| **Matteo Paz** | 18 | Scanned the ~200 TB NEOWISE archive, found **1.5M new variable objects**, single-author AJ paper | NEOWISE (WISE) IR | Yes (Fourier+wavelet ML) | **Regeneron STS 1st — \$250,000**; hired at IPAC |
+| **Franklin Wang** | 17 | **6 new near-Earth asteroids**, a CNN trained on synthetic streaks | ZTF images | Yes (CNN) | ISEF Physics 1st + **MNRAS paper** |
 | **Wolf Cukier** | 17 | First TESS circumbinary planet, TOI-1338 b | TESS light curves | (human vetting) | **NASA paper co-author**, worldwide press |
-| **Thiagarajan & Yalla** | ~17 | ML pipeline for LIGO continuous-wave searches | LIGO open data | ✅ | ISEF Physics 1st |
-| **Kathryn A. Gray** | 10 | Youngest supernova discoverer (SN 2010lt) | amateur telescope images | ❌ | worldwide press |
+| **Thiagarajan & Yalla** | ~17 | ML pipeline for LIGO continuous-wave searches | LIGO open data | Yes | ISEF Physics 1st |
+| **Kathryn A. Gray** | 10 | Youngest supernova discoverer (SN 2010lt) | amateur telescope images | No | worldwide press |
 
 ## 2. The common recipe
 
@@ -35,11 +35,11 @@ Menu ordered by accessibility × prestige:
 |---------|------|----------|----------------|-----------------|
 | **Zenodo/GitHub DOI** (release tool/data/catalog) | Very high | Medium (high if used) | No | DOI'd release |
 | **Research Notes of the AAS (RNAAS)** | Very high | Medium-high (ADS-indexed, DOI) | Editor-moderated | ≤1500 words + 1 figure/table, ~72 h to publish, free |
-| **Citizen-science co-authorship** (Planet Hunters, Backyard Worlds, Exoplanet Watch, ExoClock) | High | High | ✅ | Peer-reviewed author line |
+| **Citizen-science co-authorship** (Planet Hunters, Backyard Worlds, Exoplanet Watch, ExoClock) | High | High | Yes | Peer-reviewed author line |
 | **Kaggle / NASA Space Apps / hackathon** | High | Medium (medals/awards recognised on a CV) | No | Ranking/award |
 | **Submit new candidates to an official registry** (AAVSO **VSX** variable stars, **TNS** transients, **MPC** asteroids, **ExoFOP** planets) | Medium | High (IAU-level record) | Vetted | Official designation/name |
 | **arXiv preprint** | Medium (endorsement) | Medium-high | No | Citable preprint |
-| **Full peer-reviewed paper** (AJ, PSJ, MNRAS, **JAAVSO**) | Low-medium | Highest | ✅ | Paper |
+| **Full peer-reviewed paper** (AJ, PSJ, MNRAS, **JAAVSO**) | Low-medium | Highest | Yes | Paper |
 
 **The sweet spot for a solo project = a chain:** produce a validated catalog/tool → mint a
 **Zenodo DOI** → write an **RNAAS note** → submit confirmed new objects to an official

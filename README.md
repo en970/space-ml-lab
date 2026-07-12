@@ -1,94 +1,83 @@
-# space-ml-lab 🛰️
+# space-ml-lab
 
-> **📄 Read the reports online (GitHub Pages) → [en970.github.io/space-ml-lab](https://en970.github.io/space-ml-lab/)**
-> — formal, illustrated project reports with rendered mathematics and references.
->
-> **📕 Or download the full technical report (LaTeX, PDF, 26 pp) → [`reports/space-ml-lab-reports.pdf`](reports/space-ml-lab-reports.pdf)**
+**Live reports (GitHub Pages):** https://en970.github.io/space-ml-lab/
+**Full technical report (LaTeX, PDF, 26 pp):** [`reports/space-ml-lab-reports.pdf`](reports/space-ml-lab-reports.pdf)
 
-A personal research laboratory aimed at making **genuine scientific contributions** using
-open space data (NASA/ESA archives, raw stellar data, signals from space).
+An independent research repository applying machine learning to open space-science data
+(ESA/NASA archives, stellar catalogues, and radio observations), with an emphasis on
+*discovery* rather than the reproduction of established classification benchmarks. Every
+project is reproducible, connects its output to a recognised publication pathway, and runs on
+modest hardware (a laptop, or Google Colab's free tier).
 
-Guiding principle: not the saturated "classification" projects, but **discovery on
-under-mined / fresh data** (anomaly hunting, finding new objects) — with results tied to a
-**real publication and an official catalog**. Everything is designed to run on modest
-compute (a laptop, or Google Colab's free tier).
+## Guiding principle
 
----
+The reproduction of known classifications is a largely saturated activity: a supervised
+classifier can, by construction, only recover the classes it was trained on. The scientific
+opportunity lies in *discovery* — surfacing rare, anomalous, or overlooked structure in
+under-mined or newly released datasets. The methodology followed throughout is:
 
-## 🧭 Core strategy (why this lab is built the way it is)
+> Select a large, public, under-mined archive; define a well-posed detection task in which the
+> standard pipeline is weak; apply an accessible model (training on synthetic data where labels
+> are scarce); and connect the result to a recognised community and publication pathway — a
+> Research Note of the AAS, a Zenodo DOI, and an official registry such as VSX, TNS, or ExoFOP.
 
-The clearest conclusion from a survey of the current literature:
+The supporting survey and the publication pathways are documented in
+[`docs/01-winning-recipe-and-publishing.md`](docs/01-winning-recipe-and-publishing.md).
 
-> **Classification is saturated; discovery lies in "finding the weird ones."**
-> Models that merely label known things (galaxy/star/quasar classification, re-implementing
-> AstroNet transit detectors, PLAsTiCC supernova classification…) produce no new knowledge —
-> by construction they can only recover *previously known* classes.
+## Projects
 
-The recipe by which young researchers have made recognised contributions (Matteo Paz, 18 →
-Regeneron STS \$250k; Franklin Wang, 17 → ISEF + MNRAS; Wolf Cukier, 17 → NASA paper) is
-always the same:
+| # | Project | Data | Novelty | Status |
+|---|---------|------|---------|--------|
+| P3 | [Solar radio burst detection](projects/p3-solar-radio-bursts/) | Dynamic spectra (image) | High | Working — CNN, validation AUC approx. 0.83 (local) |
+| P1 | [Star clusters in Gaia DR3](projects/p1-gaia-star-clusters/) | Astrometric catalogue | Medium | Working — recovers NGC 2516 (1,618 members) |
+| P2 | [Anomaly detection in spectra](projects/p2-spherex-anomaly/) | Optical/NIR spectra | High | Working — 3.1x emission-line enrichment (SDSS) |
+| P4 | [TESS unusual-variable search](projects/p4-tess-weird-stars/) | Light curves | High | Design |
+| P5 | [TESS monotransit search](projects/p5-tess-monotransit/) | Light curves | Medium-high | Design |
 
-> **Pick a large, public, under-mined archive → define a crisp "needle in a haystack" task
-> where the standard pipeline is weak → apply an accessible tool (train on synthetic data if
-> labels are scarce) → tie the result to a real community / publication pathway (a Research
-> Note of the AAS + a Zenodo DOI + an official registry: VSX / TNS / ExoFOP).**
+Each project directory contains a `README.md` describing how to build and run it from scratch,
+and a `site/index.html` report. Projects marked *Working* contain runnable code and real results;
+projects marked *Design* contain a complete plan only.
 
-Details: [`docs/01-winning-recipe-and-publishing.md`](docs/01-winning-recipe-and-publishing.md)
+## Documents
 
----
+- [`docs/00-research-summary.md`](docs/00-research-summary.md) — a survey of what is saturated versus open in machine learning applied to space data.
+- [`docs/01-winning-recipe-and-publishing.md`](docs/01-winning-recipe-and-publishing.md) — how to turn a project into a recognised contribution; publication pathways.
+- [`docs/02-data-sources.md`](docs/02-data-sources.md) — a catalogue of open data sources with access methods.
 
-## 📂 Projects
-
-| # | Project | Data type | Novelty | Compute | Interpretability | Status |
-|---|---------|-----------|---------|---------|------------------|--------|
-| **P3** | [Solar radio burst detector + space weather](projects/p3-solar-radio-bursts/) | Image (spectrogram) | High | Easy | ⭐⭐⭐ | ✅ **Working model (local, AUC ≈ 0.83)** |
-| P1 | [New star clusters / streams in Gaia](projects/p1-gaia-star-clusters/) | Catalog | Medium | Very easy | ⭐⭐⭐ | ✅ **Working — recovered NGC 2516 (1,618 members)** |
-| P2 | [Anomaly hunting in spectra (SPHEREx)](projects/p2-spherex-anomaly/) | Spectra | Very high | Medium | ⭐⭐ | ✅ **Working — 3.1× emission-line enrichment (SDSS)** |
-| P4 | [TESS "weird star" hunter](projects/p4-tess-weird-stars/) | Light curve | High | Easy | ⭐⭐⭐ | 📄 Plan ready |
-| P5 | [TESS monotransit planet search](projects/p5-tess-monotransit/) | Light curve | Medium–high | Easy | ⭐⭐ | 📄 Plan ready |
-
-Each project folder contains a `README.md` describing how to build and run it from scratch.
-Projects marked "in progress / working" contain runnable code and real results.
-
----
-
-## 📚 Documents
-
-- [`docs/00-research-summary.md`](docs/00-research-summary.md) — what is saturated vs. open in ML + space data.
-- [`docs/01-winning-recipe-and-publishing.md`](docs/01-winning-recipe-and-publishing.md) — how to make a real contribution; young-innovator case studies; publication pathways.
-- [`docs/02-data-sources.md`](docs/02-data-sources.md) — catalog of open data sources with access methods.
-
----
-
-## 🗂️ Layout
+## Repository layout
 
 ```
 space-ml-lab/
-├── README.md              ← you are here
-├── docs/                  ← research & reference
-└── projects/
-    ├── p3-solar-radio-bursts/     ← working model
-    │   ├── README.md      ← detailed build plan
-    │   ├── notebooks/     ← Colab notebook
-    │   ├── src/           ← local training + prototype
-    │   ├── data/          ← sample data + cached dataset
-    │   ├── models/        ← trained weights
-    │   ├── outputs/       ← result figures
-    │   └── site/          ← formal project website (LaTeX, references)
-    ├── p1-gaia-star-clusters/
-    ├── p2-spherex-anomaly/
-    ├── p4-tess-weird-stars/
-    └── p5-tess-monotransit/
+  README.md
+  index.html                 landing page (links to every project report)
+  reports/                   combined LaTeX technical report (PDF)
+  docs/                      research survey and reference material
+  projects/
+    p3-solar-radio-bursts/   working: CNN on e-CALLISTO dynamic spectra
+    p1-gaia-star-clusters/   working: HDBSCAN + UMAP on Gaia DR3
+    p2-spherex-anomaly/      working: autoencoder + Isolation Forest on spectra
+    p4-tess-weird-stars/     design
+    p5-tess-monotransit/     design
 ```
 
-## ⚙️ Tech stack
+Each working project directory holds `README.md`, `src/` (runnable code), `outputs/` (result
+figures and catalogues), `site/` (the HTML report), and, where applicable, `notebooks/`.
 
-`Python 3` · `astropy` / `astroquery` / `lightkurve` · `numpy` · `scikit-learn` ·
-`PyTorch` (MPS on Apple Silicon) · `UMAP` + `HDBSCAN` · `matplotlib`. Heavy work (data
-download + training) runs on the local machine or Colab; the pipelines are compute-modest by
-design.
+## Technology
 
----
+Python 3 with `astropy`, `astroquery`, `lightkurve`, `numpy`, `scikit-learn`, `PyTorch`
+(Metal/MPS on Apple silicon), `UMAP`, and `HDBSCAN`. Data download and training run on the local
+machine or on Google Colab; the pipelines are deliberately modest in their compute requirements.
 
-*This lab is the product of a structured research process. The ultimate goal is a
-peer-reviewed / DOI-backed scientific contribution suitable for a book and a CV.*
+## Data and licence
+
+The code and written reports are released under the MIT Licence (see `LICENSE`). The analysed
+data are the property of their respective providers (ESA Gaia, SDSS, the e-CALLISTO network,
+STScI/DSS, NASA/SDO) and are used under their open-data terms; the original sources are cited in
+each project's report.
+
+## Note on results
+
+All results reported here are candidate-level and method-validating; none constitute a confirmed
+scientific discovery. Data provenance, quality cuts, and failure modes are stated explicitly so
+that every claim can be independently reproduced and scrutinised.

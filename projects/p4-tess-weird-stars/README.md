@@ -4,7 +4,7 @@
 Tabby's-Star-like, aperiodic, unexplained dimmings/behaviour and surface unusual variable
 candidates.
 
-- **Data type:** Light curve · **Compute:** Easy · **Novelty:** High · **Interpretability:** ⭐⭐⭐
+- **Data type:** Light curve · **Compute:** Easy · **Novelty:** High · **Interpretability:** High
 
 ## Science
 ~95% of TESS ML is **supervised transit search** (planet / no planet). But real discoveries

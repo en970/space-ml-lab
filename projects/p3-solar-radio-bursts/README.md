@@ -1,11 +1,11 @@
-# P3 — Solar Radio Burst Detector + Space Weather 🌞📡
+# P3 — Solar Radio Burst Detector + Space Weather
 
 **One line:** Automatically detect and classify solar radio bursts (Type II/III/IV…) in the
 dynamic-spectrum ("waterfall") images of the e-CALLISTO network with deep learning; then, in
 a **cross-modal** extension, predict downstream space weather (GOES X-ray flare class /
 geomagnetic effect) from the radio image.
 
-> **Status:** ✅ Working first result. A binary burst/quiet CNN trained **locally** on an
+> **Status:** Working first result. A binary burst/quiet CNN trained **locally** on an
 > Apple M2 (MPS) reaches **validation AUC ≈ 0.83** in ~10 s (after ~70 s of data download).
 > Verified end-to-end. See `outputs/`.
 
@@ -41,7 +41,7 @@ Reference taxonomy: the Zurich classification chart
 **Why it matters:** Type II/IV bursts can be an **early radio herald** of a CME heading toward
 Earth — with consequences for satellites, GPS, and power grids.
 
-## 3. Data source (verified ✅)
+## 3. Data source (verified)
 
 **Spectrograms** (15-minute FITS files, ~400 frequency × 1800 time, `uint8`):
 ```
@@ -84,7 +84,7 @@ The heart of the recipe — we derive labels from the burst lists:
 
 ## 5. Models (staged)
 
-- **Stage A — binary detection:** "is there a burst?" small CNN. Seconds on M2/T4. ✅ **Done —
+- **Stage A — binary detection:** "is there a burst?" small CNN. Seconds on M2/T4. **Done —
   AUC ≈ 0.83.**
 - **Stage B — type classification:** III / II / IV / V / VI (+ "quiet"). Class imbalance
   (III dominant) → class weights / focal loss.

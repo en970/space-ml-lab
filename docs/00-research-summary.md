@@ -9,40 +9,40 @@
 These are clichés: done hundreds of times, with public winning solutions, producing no new
 knowledge. They read as inexperience:
 
-- ❌ **Star / galaxy / quasar classification (SDSS)** — the archetypal cliché. RF/XGBoost
+- **Star / galaxy / quasar classification (SDSS)** — the archetypal cliché. RF/XGBoost
   reach ~98%, but redshift alone essentially solves it.
-- ❌ **Galaxy morphology CNN (Galaxy Zoo / Galaxy10)** — the "MNIST for astronomers". Zoobot
+- **Galaxy morphology CNN (Galaxy Zoo / Galaxy10)** — the "MNIST for astronomers". Zoobot
   already did this for 8.67 million galaxies.
-- ❌ **Re-implementing AstroNet exoplanet transit detectors (Kepler/TESS)** — the 2018
+- **Re-implementing AstroNet exoplanet transit detectors (Kepler/TESS)** — the 2018
   paradigm, replicated countless times.
-- ❌ **PLAsTiCC supernova / light-curve classification** — winning solutions are on GitHub.
-- ❌ **Vanilla strong-lens CNN** — the field has moved to ViTs + real-survey domain
+- **PLAsTiCC supernova / light-curve classification** — winning solutions are on GitHub.
+- **Vanilla strong-lens CNN** — the field has moved to ViTs + real-survey domain
   adaptation, owned by large collaborations.
 
 ## 2. Where it is OPEN (opportunity)
 
-- ✅ **Anomaly / novelty discovery (not classification).** The real payoff of LSST/Euclid is
+- **Anomaly / novelty discovery (not classification).** The real payoff of LSST/Euclid is
   the *unexpected*. Tools like Astronomaly and AnomalyMatch are young. "Find the rare/weird
   one" is broadly open.
-- ✅ **Fresh data (2024–2026).** SPHEREx (launched March 2025, weekly releases, no catalog
+- **Fresh data (2024–2026).** SPHEREx (launched March 2025, weekly releases, no catalog
   yet), Euclid Q1 (March 2025, real sky), Rubin/LSST DP1 (June 2025, first real data), Gaia
   FPR. ML is not yet saturated here — **being early is an advantage.**
-- ✅ **Under-served modalities.** Radio interferometry, **solar / heliophysics & space
+- **Under-served modalities.** Radio interferometry, **solar / heliophysics & space
   weather**, asteroid/NEO anomalies, spectra (far less mined than optical imagery).
-- ✅ **Domain shift / cross-survey transfer, uncertainty quantification, and honest
+- **Domain shift / cross-survey transfer, uncertainty quantification, and honest
   benchmarking of foundation models** — all open, valuable niches.
 
 ## 3. Methods that actually run on modest compute (by discovery potential)
 
 | Method | Modality | Discovery potential | Compute | Difficulty |
 |--------|----------|---------------------|---------|------------|
-| **UMAP/t-SNE → HDBSCAN** | Catalog (Gaia) | Very high (proven) | CPU | ★★☆ |
-| **Pretrained embedding (Zoobot/AstroCLIP) → isolation forest** | Image/spectrum | High | inference only | ★★☆ |
-| **Autoencoder/VAE → latent isolation forest** | Spectrum/light curve | High | GPU (small) | ★★☆ |
-| **Astronomaly (active learning)** | Image | Very high | modest | ★★☆ |
-| **CNN/YOLO (image)** | Image/spectrogram | Medium (high in a new modality) | GPU | ★☆☆ |
-| **BLS (box least squares)** | Light curve | Medium (finds real new transits) | CPU | ★☆☆ |
-| **XGBoost/LightGBM** | Catalog | Medium (candidate catalogs) | CPU | ★☆☆ |
+| **UMAP/t-SNE → HDBSCAN** | Catalog (Gaia) | Very high (proven) | CPU | Medium |
+| **Pretrained embedding (Zoobot/AstroCLIP) → isolation forest** | Image/spectrum | High | inference only | Medium |
+| **Autoencoder/VAE → latent isolation forest** | Spectrum/light curve | High | GPU (small) | Medium |
+| **Astronomaly (active learning)** | Image | Very high | modest | Medium |
+| **CNN/YOLO (image)** | Image/spectrogram | Medium (high in a new modality) | GPU | Low |
+| **BLS (box least squares)** | Light curve | Medium (finds real new transits) | CPU | Low |
+| **XGBoost/LightGBM** | Catalog | Medium (candidate catalogs) | CPU | Low |
 
 **Lesson 1:** Novelty comes from the *representation + an under-mined dataset*, not the
 classifier.
