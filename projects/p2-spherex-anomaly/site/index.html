@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Anomaly Detection in Optical/NIR Spectra — Autoencoder + Isolation Forest</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+              svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root{--ink:#161616;--muted:#5b5b5b;--rule:#d7d7d2;--bg:#fbfbf8;--panel:#f4f4ee;--link:#1a5c50;}
+  @media (prefers-color-scheme:dark){:root{--ink:#e7e7e2;--muted:#a6a69f;--rule:#33342f;--bg:#131412;--panel:#1c1d1a;--link:#8fd3c4;}}
+  *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:18px;line-height:1.62;text-rendering:optimizeLegibility}
+  .wrap{max-width:820px;margin:0 auto;padding:64px 26px 96px}
+  header.paper{border-bottom:1px solid var(--rule);padding-bottom:26px;margin-bottom:34px}
+  .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+  h1{font-size:28px;line-height:1.22;margin:0 0 14px;font-weight:600;letter-spacing:-.01em}
+  .byline{color:var(--muted);font-size:16px;margin:0}.byline b{color:var(--ink);font-weight:600}
+  .meta{color:var(--muted);font-size:14.5px;margin:10px 0 0;font-family:ui-monospace,Menlo,monospace}
+  h2{font-size:21px;margin:44px 0 10px;font-weight:600} h3{font-size:17.5px;margin:26px 0 6px;font-weight:600}
+  p{margin:0 0 14px} a{color:var(--link);text-decoration:none;border-bottom:1px solid rgba(26,92,80,.3)} a:hover{border-bottom-color:currentColor} sup a{border:none;font-size:.72em;padding:0 1px}
+  .abstract{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:20px 22px;margin:8px 0}
+  .abstract p{margin:0;font-size:16.5px} .abstract .lab{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+  .callout{border-left:3px solid var(--link);background:var(--panel);padding:12px 16px;margin:18px 0;font-size:15.5px;border-radius:0 4px 4px 0}
+  figure{margin:26px 0;text-align:center} figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;background:#fff}
+  figcaption{font-size:14.5px;color:var(--muted);margin-top:10px;text-align:left;line-height:1.5}figcaption b{color:var(--ink);font-weight:600}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14.5px} th,td{border:1px solid var(--rule);padding:7px 11px;text-align:left} th{background:var(--panel);font-weight:600}
+  code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--panel);padding:1px 5px;border-radius:3px}
+  pre{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5} pre code{background:none;padding:0}
+  .refs{font-size:15px;line-height:1.55} .refs ol{padding-left:26px} .refs li{margin:0 0 10px}
+  .note{font-size:14.5px;color:var(--muted);font-style:italic}
+  hr.sec{border:none;border-top:1px solid var(--rule);margin:40px 0}
+  .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .kpi{flex:1 1 150px;border:1px solid var(--rule);border-radius:4px;padding:12px 14px;background:var(--panel)}
+  .kpi .n{font-size:22px;font-weight:600;letter-spacing:-.01em} .kpi .l{font-size:12.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+  footer{border-top:1px solid var(--rule);margin-top:52px;padding-top:22px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="paper">
+  <p class="eyebrow">space-ml-lab · Project P2 · Technical report</p>
+  <h1>Unsupervised Anomaly Detection in Low-Resolution Spectra: A Self-Supervised Autoencoder with Isolation-Forest Latent Scoring</h1>
+  <p class="byline"><b>Enes</b> &nbsp;·&nbsp; Independent research project (space-ml-lab)</p>
+  <p class="meta">Draft — July 2026 · Developed for SPHEREx; demonstrated on SDSS&nbsp;DR17 · <span class="mono">space-ml-lab/projects/p2-spherex-anomaly</span></p>
+</header>
+
+<div class="abstract">
+  <span class="lab">Abstract</span>
+  <p>The most scientifically valuable objects in a spectroscopic survey are, by definition, those
+  that fit no template. We present a compact, fully local pipeline for <em>unsupervised</em>
+  discovery: a self-supervised autoencoder learns a 16-dimensional representation of real spectra,
+  and anomalies are ranked by combining the reconstruction error with an Isolation Forest on the
+  latent embeddings. The method is designed for <b>SPHEREx</b> (NASA, launched March 2025), whose
+  all-sky near-infrared spectra are a natural target but whose extracted-spectrum catalogues are not
+  yet public; we therefore develop and validate the identical pipeline on <b>4,990</b> genuine
+  SDSS&nbsp;DR17 optical spectra as a documented stand-in. Without using labels, the latent space
+  spontaneously organises by object class, and the anomaly ranking is strongly enriched in
+  extreme-emission-line objects: <b>96%</b> of the top-100 anomalies carry emission-line/broad-line
+  subclasses versus <b>30.9%</b> of the parent sample — a $3.1\times$ enrichment. All data are real.</p>
+</div>
+
+<div class="callout">
+  <b>Data-status note.</b> SPHEREx is the intended target. As verified in July&nbsp;2026, its public
+  Quick Release (QR2) at IRSA exposes only per-band <em>spectral images</em>, not extracted spectra;
+  assembling a spectrum requires forced spectrophotometry across ~102 channels. Gaia DR3 XP spectra
+  (the closest NIR analogue) were retrievable but far too slow ($\sim$4.7&nbsp;s/source). We
+  therefore demonstrate on SDSS DR17 — the canonical testbed for this method — with the retrieval,
+  preprocessing, autoencoder, and scoring identical to what would run on SPHEREx. Only the data
+  source differs; this is stated transparently throughout.
+</div>
+
+<h2>1. Introduction</h2>
+<p>Supervised classification can only recover the classes it was trained on. For <em>discovery</em>
+— rare transients, blends, mis-calibrated sources, or genuinely new spectral types — the interesting
+objects are precisely those absent from any label set, so a classifier cannot surface them.
+Unsupervised anomaly detection takes the opposite stance: it models the empirical distribution of
+"typical" spectra and quantifies deviation from it, an approach that has repeatedly proven productive
+on spectroscopic surveys <sup><a href="#r4">[4]</a><a href="#r3">[3]</a><a href="#r7">[7]</a></sup>.
+This is especially timely for SPHEREx, which measures a low-resolution spectrum ($0.75$–$5\,\mu$m,
+102 channels) at every point on the sky and whose source catalogues are not yet released — untouched
+ground for a representation-learning / anomaly layer <sup><a href="#r1">[1]</a></sup>.</p>
+
+<h2>2. Data</h2>
+<p>The final sample is drawn from SDSS DR17 <sup><a href="#r5">[5]</a></sup>
+<span class="mono">SpecObj</span> requiring <span class="mono">zWarning=0</span>,
+<span class="mono">snMedian&gt;5</span>, <span class="mono">sciencePrimary=1</span>; a modular-hash
+ordering scatters the selection across plates and sub-surveys. Each spectrum is resampled by linear
+interpolation onto a common grid of <b>512 points uniform in $\log_{10}\lambda$ over
+3850–9000&nbsp;Å</b>. The cached sample (<span class="mono">data/spectra.npz</span>) contains
+<b>4,990</b> spectra spanning $z\in[-0.002, 6.9]$:</p>
+<table>
+  <tr><th>class</th><th>count</th><th>fraction</th></tr>
+  <tr><td>GALAXY</td><td>2,830</td><td>56.7%</td></tr>
+  <tr><td>STAR</td><td>1,500</td><td>30.1%</td></tr>
+  <tr><td>QSO</td><td>660</td><td>13.2%</td></tr>
+</table>
+
+<h2>3. Methods</h2>
+<p>Let a spectrum be a flux vector $x\in\mathbb{R}^{D}$ with $D=512$.</p>
+
+<h3>3.1 Preprocessing</h3>
+<p>To separate spectral <em>shape</em> from brightness, each spectrum is divided by its mean flux,
+$\tilde{x}=x/\bar{x}$; each wavelength bin is then standardised across the sample,</p>
+$$x^{\mathrm{std}}_{ij}=\frac{\tilde{x}_{ij}-\mu_j}{\sigma_j},\qquad
+\mu_j=\tfrac{1}{N}\sum_i \tilde{x}_{ij},\quad \sigma_j^2=\tfrac{1}{N}\sum_i(\tilde{x}_{ij}-\mu_j)^2.$$
+
+<h3>3.2 Self-supervised autoencoder</h3>
+<p>An autoencoder $f_\theta=g\circ h$ compresses each standardised spectrum to a latent code
+$z=h(x)\in\mathbb{R}^{d}$ with $d=16$ and reconstructs $\hat{x}=g(z)$, trained purely
+self-supervised (no labels) to minimise the mean-squared reconstruction loss</p>
+$$\mathcal{L}(\theta)=\frac{1}{N}\sum_{i=1}^{N}\big\lVert x_i-\hat{x}_i\big\rVert_2^2.$$
+<p>The encoder is $512\to256\to128\to16$ and the decoder its mirror, with ReLU activations; Adam
+($\text{lr}=10^{-3}$, weight decay $10^{-5}$), 200 epochs, batch size 256, on the Apple-MPS backend
+(seconds of wall-clock). Final train / validation MSE: <b>0.127 / 0.196</b> (standardised units).</p>
+
+<h3>3.3 Anomaly scores</h3>
+<p><b>Reconstruction error.</b> $e_i=\tfrac{1}{D}\lVert x_i-\hat{x}_i\rVert_2^2$ — large $e_i$ means
+the model, trained on the <em>typical</em> population, cannot represent this spectrum (an outlier in
+data space).</p>
+<p><b>Isolation Forest in latent space</b> <sup><a href="#r2">[2]</a></sup>. 300 random trees are fit
+to $\{z_i\}$; anomalies are isolated in fewer splits, i.e. shorter expected path length. The score is</p>
+$$s(z)=2^{-\,\mathbb{E}[h(z)]\,/\,c(n)},\qquad c(n)=2H(n-1)-\frac{2(n-1)}{n},$$
+<p>with $H$ the harmonic number; $s\to1$ indicates a strong anomaly.</p>
+<p><b>Combined ranking.</b> The two independent signals are converted to robust median/MAD $z$-scores
+and summed, $C_i=Z(e_i)+Z(s(z_i))$ with $Z(v)=(v-\mathrm{median}(v))/(1.4826\,\mathrm{MAD}(v))$.
+Using one detector in data space and one in latent space makes the ranking robust to the failure
+modes of either alone.</p>
+
+<h2>4. Results</h2>
+<div class="kpis">
+  <div class="kpi"><div class="n">4,990</div><div class="l">SDSS spectra</div></div>
+  <div class="kpi"><div class="n">16-D</div><div class="l">latent space</div></div>
+  <div class="kpi"><div class="n">100</div><div class="l">top-2% anomalies</div></div>
+  <div class="kpi"><div class="n">3.1×</div><div class="l">emission-line enrichment</div></div>
+</div>
+
+<p><b>Emergent class structure (unsupervised).</b> Although no labels were used in training, a t-SNE
+<sup><a href="#r6">[6]</a></sup> projection of the 16-D latent space cleanly separates stars,
+galaxies, and quasars into distinct regions — direct evidence that the autoencoder learned a
+physically meaningful representation. The flagged anomalies concentrate in the sparse, peripheral
+regions (the outskirts of the quasar locus and the galaxy–quasar transition), exactly where an
+anomaly detector should place them.</p>
+
+<figure>
+  <img src="assets/latent_tsne.png" alt="t-SNE of the latent space coloured by SDSS class with anomalies highlighted">
+  <figcaption><b>Figure 1.</b> t-SNE projection of the 16-D autoencoder latent space, coloured by
+  SDSS class (unused in training). The classes self-organise; the top-2% anomalies (red rings) and
+  top-12 (gold stars) sit in sparse, peripheral regions.</figcaption>
+</figure>
+
+<p><b>What the anomalies are.</b> Of the 100 top-ranked anomalies, <b>68 are galaxies and 32 are
+quasars, with no ordinary stars</b>; <b>96 of 100</b> carry an emission-line or broad-line subclass
+(STARBURST, STARFORMING, BROADLINE, AGN), versus <b>30.9%</b> of the full sample — a $3.1\times$
+enrichment. This is physically sensible: the bulk population is dominated by smooth
+absorption/continuum spectra, so the objects most unlike the bulk are those with towering
+[O&nbsp;III], H$\alpha$, [O&nbsp;II] or broad quasar lines.</p>
+
+<figure>
+  <img src="assets/anomalies.png" alt="Top-ranked anomalous spectra versus the typical population">
+  <figcaption><b>Figure 2.</b> The 12 top-ranked anomalies (red) against the sample median and
+  16–84% band (grey). Their emission lines rise many times above the typical continuum and shift
+  redward with redshift, as expected for extreme starburst/star-forming galaxies and broad-line
+  quasars.</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/recon_error_hist.png" alt="Reconstruction-error distribution">
+  <figcaption><b>Figure 3.</b> The sharply peaked reconstruction-error distribution with a long
+  high-error tail. The 98th-percentile threshold (dashed) isolates that tail as the anomaly set.</figcaption>
+</figure>
+
+<h3>4.1 Top-ranked anomalies</h3>
+<table>
+  <tr><th>rank</th><th>class</th><th>subclass</th><th>$z$</th><th>recon. err</th></tr>
+  <tr><td>1</td><td>GALAXY</td><td>STARBURST</td><td>0.064</td><td>5.29</td></tr>
+  <tr><td>2</td><td>GALAXY</td><td>STARBURST</td><td>0.033</td><td>3.92</td></tr>
+  <tr><td>3</td><td>GALAXY</td><td>STARBURST</td><td>0.084</td><td>4.03</td></tr>
+  <tr><td>7</td><td>GALAXY</td><td>STARFORMING</td><td>0.013</td><td>1.60</td></tr>
+  <tr><td>12</td><td>QSO</td><td>BROADLINE</td><td>0.420</td><td>0.23</td></tr>
+</table>
+<p class="note">Full ranking of all 4,990 sources in <span class="mono">outputs/anomaly_ranking.csv</span>.</p>
+
+<h2>5. Caveats</h2>
+<ul>
+  <li><b>"Anomaly" means rare, not new.</b> The top anomalies are recognisably extreme-emission-line
+    galaxies and quasars — real, known types that are under-represented and spectrally distinctive.
+    The method ranks the unusual; it does not certify novelty.</li>
+  <li><b>Most anomalies in a real survey are artefacts</b> (flux-calibration residuals, blends,
+    sky-subtraction, edges). This is a triage / ranking tool; human vetting and active learning
+    <sup><a href="#r4">[4]</a></sup> are required to convert a ranked list into discoveries.</li>
+  <li><b>Stand-in data.</b> The specific anomalies are SDSS optical objects, not SPHEREx NIR sources.
+    The results validate the <em>method</em>; applying it to SPHEREx requires the
+    forced-spectrophotometry extraction step (§2).</li>
+  <li><b>Normalisation dependence.</b> The outlier set depends on the chosen normalisation; unit-mean
+    + per-bin standardisation emphasises spectral shape.</li>
+</ul>
+
+<h2>6. Reproducibility</h2>
+<pre><code>cd projects/p2-spherex-anomaly
+python3 src/fetch_sdss.py            # query + download + resample -> data/spectra.npz
+python3 src/anomaly_detect_local.py  # autoencoder + isolation forest -> figures + ranking</code></pre>
+<p class="note">Deterministic (seeded); runs locally on Apple M2 / MPS.</p>
+
+<hr class="sec">
+<h2 id="refs">References</h2>
+<div class="refs">
+<ol>
+  <li id="r1">Doré, O., et&nbsp;al. (SPHEREx Collaboration). <em>SPHEREx: An All-Sky Near-Infrared
+    Spectral Survey.</em> NASA/JPL. <a href="https://spherex.caltech.edu">spherex.caltech.edu</a> —
+    IRSA: <a href="https://irsa.ipac.caltech.edu/Missions/spherex.html">irsa.ipac.caltech.edu/Missions/spherex.html</a>.</li>
+  <li id="r2">Liu, F.&nbsp;T., Ting, K.&nbsp;M., &amp; Zhou, Z.-H. (2008). <em>Isolation Forest.</em>
+    IEEE ICDM, 413–422. <a href="https://doi.org/10.1109/ICDM.2008.17">doi:10.1109/ICDM.2008.17</a>.</li>
+  <li id="r3">Portillo, S.&nbsp;K.&nbsp;N., Parejko, J.&nbsp;K., Vergara, J.&nbsp;R., &amp; Connolly,
+    A.&nbsp;J. (2020). <em>Dimensionality Reduction of SDSS Spectra with Variational Autoencoders.</em>
+    AJ 160, 45. <a href="https://doi.org/10.3847/1538-3881/ab9644">doi:10.3847/1538-3881/ab9644</a>.</li>
+  <li id="r4">Baron, D., &amp; Poznanski, D. (2017). <em>The weirdest SDSS galaxies: results from an
+    outlier detection algorithm.</em> MNRAS 465, 4530–4555.
+    <a href="https://doi.org/10.1093/mnras/stw3021">doi:10.1093/mnras/stw3021</a>.</li>
+  <li id="r5">Abdurro'uf, et&nbsp;al. (2022). <em>The Seventeenth Data Release of the Sloan Digital
+    Sky Surveys (DR17).</em> ApJS 259, 35. <a href="https://doi.org/10.3847/1538-4365/ac4414">doi:10.3847/1538-4365/ac4414</a>.</li>
+  <li id="r6">van der Maaten, L., &amp; Hinton, G. (2008). <em>Visualizing Data using t-SNE.</em>
+    JMLR 9, 2579–2605.</li>
+  <li id="r7"><em>A search for anomalies in the DESI spectra with variational autoencoders</em> (2025).
+    <a href="https://arxiv.org/abs/2506.17376">arXiv:2506.17376</a>.</li>
+</ol>
+</div>
+
+<footer>
+  space-ml-lab · Project&nbsp;P2 · Independent research project. The reported anomalies are SDSS
+  optical objects used to validate a SPHEREx-targeted method; nothing here constitutes a confirmed
+  discovery. Data: SDSS DR17.
+</footer>
+
+</div>
+</body>
+</html>

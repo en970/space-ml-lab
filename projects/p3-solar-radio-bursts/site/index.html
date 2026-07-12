@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep-Learning Detection of Solar Radio Bursts in e-CALLISTO Dynamic Spectra</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+              svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root{
+    --ink:#161616; --muted:#5b5b5b; --rule:#d7d7d2; --bg:#fbfbf8; --panel:#f4f4ee;
+    --link:#7a1f1f; --accent:#7a1f1f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#e7e7e2; --muted:#a6a69f; --rule:#33342f; --bg:#131412; --panel:#1c1d1a;
+           --link:#e0a3a3; --accent:#e0a3a3; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:18px; line-height:1.62; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:64px 26px 96px}
+  header.paper{border-bottom:1px solid var(--rule); padding-bottom:26px; margin-bottom:34px}
+  .eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+           letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 14px}
+  h1{font-size:30px; line-height:1.22; margin:0 0 14px; font-weight:600; letter-spacing:-.01em}
+  .byline{color:var(--muted); font-size:16px; margin:0}
+  .byline b{color:var(--ink); font-weight:600}
+  .meta{color:var(--muted); font-size:14.5px; margin:10px 0 0;
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  h2{font-size:21px; margin:44px 0 10px; font-weight:600; letter-spacing:-.005em}
+  h3{font-size:17.5px; margin:26px 0 6px; font-weight:600; color:var(--ink)}
+  p{margin:0 0 14px}
+  a{color:var(--link); text-decoration:none; border-bottom:1px solid rgba(122,31,31,.28)}
+  a:hover{border-bottom-color:currentColor}
+  sup a{border:none; font-size:.72em; padding:0 1px}
+  .abstract{background:var(--panel); border:1px solid var(--rule); border-radius:4px;
+            padding:20px 22px; margin:8px 0 6px}
+  .abstract p{margin:0; font-size:16.5px}
+  .abstract .lab{font-family:ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.12em;
+                 text-transform:uppercase; color:var(--muted); display:block; margin-bottom:8px}
+  figure{margin:26px 0; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); border-radius:3px; background:#fff}
+  figcaption{font-size:14.5px; color:var(--muted); margin-top:10px; text-align:left; line-height:1.5}
+  figcaption b{color:var(--ink); font-weight:600}
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:15.5px}
+  th,td{border:1px solid var(--rule); padding:8px 12px; text-align:left}
+  th{background:var(--panel); font-weight:600}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em;
+             background:var(--panel); padding:1px 5px; border-radius:3px}
+  pre{background:var(--panel); border:1px solid var(--rule); border-radius:4px; padding:14px 16px;
+      overflow-x:auto; font-size:14px; line-height:1.5}
+  pre code{background:none; padding:0}
+  .refs{font-size:15px; line-height:1.55}
+  .refs ol{padding-left:26px} .refs li{margin:0 0 10px}
+  .note{font-size:14.5px; color:var(--muted); font-style:italic}
+  hr.sec{border:none; border-top:1px solid var(--rule); margin:40px 0}
+  .kpis{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 6px}
+  .kpi{flex:1 1 150px; border:1px solid var(--rule); border-radius:4px; padding:12px 14px; background:var(--panel)}
+  .kpi .n{font-size:22px; font-weight:600; letter-spacing:-.01em}
+  .kpi .l{font-size:12.5px; color:var(--muted); font-family:ui-monospace,Menlo,monospace;
+          text-transform:uppercase; letter-spacing:.08em; margin-top:3px}
+  footer{border-top:1px solid var(--rule); margin-top:52px; padding-top:22px;
+         font-size:14px; color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="paper">
+  <p class="eyebrow">space-ml-lab · Project P3 · Technical report</p>
+  <h1>Deep-Learning Detection of Solar Radio Bursts in e-CALLISTO Dynamic Spectra</h1>
+  <p class="byline"><b>Enes</b> &nbsp;·&nbsp; Independent research project (space-ml-lab)</p>
+  <p class="meta">Draft — July 2026 · Code and data: <span class="mono">space-ml-lab/projects/p3-solar-radio-bursts</span></p>
+</header>
+
+<div class="abstract">
+  <span class="lab">Abstract</span>
+  <p>Solar radio bursts recorded as dynamic spectra encode the acceleration of electrons during
+  flares and coronal mass ejections (CMEs); Type II and Type IV bursts, in particular, are early
+  radio heralds of space-weather disturbances. Machine learning on solar radio data is a young
+  field. We present a fully reproducible pipeline that (i) downloads calibrated dynamic spectra
+  from the world-wide <span class="mono">e-CALLISTO</span> network, (ii) constructs a labelled
+  dataset automatically from the network's published burst lists, and (iii) trains a compact
+  convolutional neural network to distinguish burst from quiet-Sun spectrograms. A key design
+  choice — cropping a short time window around the catalogued burst epoch — raises the
+  threshold-independent validation performance from chance ($\mathrm{AUC}\approx0.52$) to
+  $\mathrm{AUC}\approx0.83$. The entire pipeline trains in $\sim\!10\,\mathrm{s}$ on a consumer
+  laptop (Apple&nbsp;M2, Metal). We describe the method, report honest results including failure
+  modes, and outline the extension to burst-type classification and a cross-modal space-weather
+  predictor.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>When magnetic reconnection accelerates electrons in the solar corona, the electrons excite
+plasma emission whose frequency tracks the local electron density. Because density falls with
+height, an outward-moving electron population emits at progressively lower frequencies, tracing
+a characteristic sloped feature in a <em>dynamic spectrum</em> (frequency versus time). The
+morphology encodes the physics: <b>Type III</b> bursts drift rapidly (their sources are
+near-relativistic electron beams), whereas <b>Type II</b> bursts drift slowly and mark a
+CME-driven shock, and <b>Type IV</b> bursts are broadband continua associated with the
+post-eruption phase <sup><a href="#r3">[3]</a></sup>. Type II/IV activity therefore provides an
+<em>early, ground-based</em> signature of eruptions that may drive geomagnetic storms
+<sup><a href="#r6">[6]</a></sup>.</p>
+
+<p>The <span class="mono">e-CALLISTO</span> network <sup><a href="#r1">[1]</a><a href="#r2">[2]</a></sup>
+is a global array of low-cost radio spectrometers that has monitored the Sun continuously since
+2002, producing an open, multi-decade archive of dynamic spectra. Unlike gravitational-wave or
+fast-radio-burst data, on which thousands of machine-learning studies exist, ML applied to solar
+radio spectrograms is nascent (the first convolutional and object-detection studies appeared only
+in 2025&ndash;2026 <sup><a href="#r4">[4]</a></sup>). This combination — a large, open, image-native
+archive in an under-explored modality, with freely available labels — is precisely the setting in
+which an individual can make a genuine contribution.</p>
+
+<p><b>Contribution.</b> We release a reproducible detection pipeline and an automatically labelled
+dataset derived from the e-CALLISTO burst lists, and we demonstrate that a compact CNN, trained on
+burst-centred crops, separates burst from quiet spectrograms with $\mathrm{AUC}\approx0.83$ on
+held-out data. We report the method transparently, including the preprocessing decision that was
+decisive for learning.</p>
+
+<figure>
+  <img src="assets/sun_sdo_20240514.png" alt="SDO/AIA 304 Angstrom image of the Sun on 2024-05-14">
+  <figcaption><b>Figure 1.</b> The Sun in the extreme ultraviolet (SDO/AIA, 304&nbsp;Å) on
+  14&nbsp;May&nbsp;2024 — the day of the sample burst analysed below, near the maximum of solar
+  cycle&nbsp;25. The bright patches are magnetically active regions, the sites of the flares and
+  eruptions whose accelerated electrons produce the radio bursts studied here. Image via the
+  Helioviewer Project (NASA/SDO).</figcaption>
+</figure>
+
+<h2>2. Data</h2>
+<h3>2.1 Dynamic spectra</h3>
+<p>Each e-CALLISTO observation is a 15-minute FITS file storing a spectrogram of roughly
+$400\ \text{frequency channels}\times1800\ \text{time samples}$ (a time resolution of
+$\Delta t = 900\,\mathrm{s}/1800 = 0.5\,\mathrm{s}$), quantised to 8-bit flux density. Files are
+retrieved directly from the public archive:</p>
+<pre><code>http://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/YYYY/MM/DD/
+    STATION_YYYYMMDD_HHMMSS_NN.fit.gz</code></pre>
+
+<figure>
+  <img src="assets/sample_spectrogram.png" alt="Example e-CALLISTO spectrogram before and after background subtraction">
+  <figcaption><b>Figure 2.</b> A single e-CALLISTO spectrogram (station Australia-ASSA,
+  14 May 2024, 15&ndash;88&nbsp;MHz). <em>Left:</em> raw. <em>Right:</em> after per-channel
+  background subtraction (Eq.&nbsp;1). The bright, near-vertical structure at
+  $t\approx330$&ndash;$380\,\mathrm{s}$ is a real Type&nbsp;III burst group with fast frequency
+  drift; the persistent horizontal lines are terrestrial radio-frequency interference (RFI).</figcaption>
+</figure>
+
+<h3>2.2 Labels from burst lists</h3>
+<p>The network publishes monthly, human-vetted burst lists giving the date, time span, burst type,
+and observing stations for every event:</p>
+<pre><code>#Date       Time          Type   Stations
+20240501    10:47-10:55   III    BIR, GLASGOW, HUMAIN, SWISS-MUHEN, USA-BOSTON, ...
+20240501    07:20-07:52   VI     AUSTRIA-UNIGRAZ, GERMANY-DLR, HUMAIN, INDIA-OOTY, ...</code></pre>
+<p>For May 2024 the list contains <b>387</b> records with type distribution III&nbsp;=&nbsp;229,
+VI&nbsp;=&nbsp;78, II&nbsp;=&nbsp;22, IV&nbsp;=&nbsp;8, and others. This period is deliberately
+chosen: the Sun was near solar-cycle-25 maximum, and the extreme storm of 10&ndash;14 May 2024
+(the &ldquo;Gannon storm&rdquo;, including an X8.7 flare) produced abundant activity. We use three
+days (14&ndash;16 May 2024) and eight stations spanning a range of longitudes.</p>
+
+<h2>3. Methods</h2>
+<h3>3.1 Automatic labelling</h3>
+<p>Each burst-list record specifies which stations observed the event and at what time. For a
+positive example we download the 15-minute file of a reporting station whose block contains the
+burst epoch. For negative (quiet-Sun) examples we sample 15-minute blocks that lie outside every
+listed burst window (with a $\pm300\,\mathrm{s}$ margin), from the same stations, so that positives
+and negatives share the same instruments and RFI environment and differ only in the presence of a
+burst.</p>
+
+<h3>3.2 Preprocessing and the cropping decision</h3>
+<p>The receiver's frequency response and slowly varying baseline are removed by subtracting, for
+each frequency channel $f$, the temporal median of that channel:</p>
+$$\tilde{S}(f,t) \;=\; S(f,t) \;-\; \operatorname{median}_{t'} S(f,t') \tag{1}$$
+<p>followed by 2nd&ndash;98th-percentile clipping and min&ndash;max scaling to $[0,1]$.</p>
+<p>A Type III burst lasts only seconds, whereas a file spans 900&nbsp;s. Feeding the whole file and
+resizing to $128\times128$ shrinks the burst to $\sim\!1$&ndash;2&nbsp;pixels, and a classifier
+trained this way never rises above chance ($\mathrm{AUC}\approx0.52$). We therefore crop a window
+of $W = 180\,\mathrm{s}$ centred on the catalogued burst epoch (a random window of the same width
+for negatives), so the burst fills the frame:</p>
+$$c = \left\lfloor (t_0 - t_{\text{block}})/\Delta t \right\rceil,\qquad
+\text{crop} = \tilde{S}\!\left[\,:,\; c-\tfrac{W}{2\Delta t}\; :\; c+\tfrac{W}{2\Delta t}\,\right] \tag{2}$$
+<p>where $t_0$ is the burst start and $t_{\text{block}}$ the file's start time. Each crop is resized
+to $128\times128$. This single change is what makes the problem learnable (§4).</p>
+
+<h3>3.3 Model and training</h3>
+<p>The classifier is a compact CNN: four $3\times3$ convolutional blocks
+($16\!\to\!32\!\to\!64\!\to\!64$ channels), each with batch normalisation
+<sup><a href="#r5">[5]</a></sup>, ReLU, and max-pooling, followed by global average pooling, dropout
+($p=0.3$), and a single logit. It is trained with the Adam optimiser
+<sup><a href="#r5">[5]</a></sup> ($\text{lr}=10^{-3}$) for 15 epochs. To counter the class imbalance
+($N_+ < N_-$) we use a weighted binary cross-entropy,</p>
+$$\mathcal{L} \;=\; -\frac{1}{N}\sum_{i=1}^{N}\Big[\, w_{+}\,y_i \log \sigma(z_i)
+\;+\;(1-y_i)\log\big(1-\sigma(z_i)\big)\Big],\qquad w_{+}=\frac{N_-}{N_+} \tag{3}$$
+<p>with $z_i$ the network logit and $\sigma$ the logistic function. Training runs on the laptop's
+GPU via PyTorch's Metal (MPS) backend.</p>
+
+<h2>4. Results</h2>
+<div class="kpis">
+  <div class="kpi"><div class="n">535</div><div class="l">spectrograms</div></div>
+  <div class="kpi"><div class="n">135 / 400</div><div class="l">burst / quiet</div></div>
+  <div class="kpi"><div class="n">0.83</div><div class="l">val AUC</div></div>
+  <div class="kpi"><div class="n">~10 s</div><div class="l">train time (M2)</div></div>
+</div>
+<p>The dataset comprises 535 crops (135 burst, 400 quiet) from eight stations over three days.
+With the burst-centred crop, the held-out (20%) ranking performance reaches
+$\mathrm{AUC}\approx0.83$, compared with $\approx0.52$ for the whole-file baseline — a direct
+demonstration that the informative signal is the localised burst, not the global spectrogram.</p>
+
+<figure>
+  <img src="assets/results.png" alt="Confusion matrix and training curve">
+  <figcaption><b>Figure 3.</b> <em>Left:</em> confusion matrix at the default decision threshold.
+  <em>Right:</em> validation accuracy and AUC across epochs. The AUC is the headline,
+  threshold-independent metric; because the loss (Eq.&nbsp;3) up-weights the rare burst class, the
+  operating point favours recall (few missed bursts) at the cost of precision. The decision
+  threshold can be tuned post hoc for a chosen precision/recall trade-off.</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/example_predictions.png" alt="Example predictions on held-out spectrograms">
+  <figcaption><b>Figure 4.</b> Example held-out predictions. The genuine bursts (bottom row) show
+  the expected drifting/vertical morphology and are correctly identified with high confidence; the
+  remaining panels illustrate correct quiet classifications and a small number of RFI-driven false
+  positives — the dominant, and expected, failure mode.</figcaption>
+</figure>
+
+<h2>5. Discussion and limitations</h2>
+<p><b>False positives from RFI.</b> The main errors are broadband or bright interference features
+misread as bursts. Enriching the negative set with diverse RFI, and adding Grad-CAM attribution to
+confirm the model attends to the burst rather than horizontal RFI lines, are immediate next steps.</p>
+<p><b>Label imprecision.</b> Burst-list times are given to the minute, so the true burst may sit up
+to $\pm60\,\mathrm{s}$ from the crop centre; the $180\,\mathrm{s}$ window is chosen to tolerate this.</p>
+<p><b>Class imbalance.</b> Type III dominates; rarer, science-critical Type II/IV events are few,
+which will require targeted sampling or synthetic augmentation for the type-classification stage.</p>
+<p><b>Scope.</b> This is a burst/quiet detector, not yet a discovery instrument. It is an honest
+first result, not a confirmed scientific claim.</p>
+
+<h2>6. Next steps</h2>
+<ol>
+  <li><b>Type classification</b> (III/II/IV/V/VI) using the labels already present in the burst list, with class weighting.</li>
+  <li><b>Grad-CAM interpretability</b> to verify physically meaningful attention.</li>
+  <li><b>Cross-modal space-weather prediction</b> — regressing the contemporaneous NOAA GOES X-ray flare class, or the subsequent Kp/Dst geomagnetic index, from the radio spectrogram. This is the genuinely novel, under-explored contribution.</li>
+  <li><b>Release</b> the labelled dataset and trained model with a Zenodo DOI and a Research Note of the AAS.</li>
+</ol>
+
+<h2>7. Reproducibility</h2>
+<p>All results here were produced by <span class="mono">src/train_local.py</span> on an Apple M2.
+The data are public; the labels are the e-CALLISTO burst lists. To reproduce:</p>
+<pre><code>cd projects/p3-solar-radio-bursts
+python3 src/train_local.py        # downloads data, builds the labelled set, trains, saves figures</code></pre>
+<p class="note">Outputs: <span class="mono">data/dataset.npz</span>,
+<span class="mono">models/burst_cnn.pt</span>, <span class="mono">outputs/results.png</span>,
+<span class="mono">outputs/example_predictions.png</span>. A Colab notebook
+(<span class="mono">notebooks/solar_radio_burst_detector.ipynb</span>) reproduces the same pipeline
+in the cloud.</p>
+
+<hr class="sec">
+<h2 id="refs">References</h2>
+<div class="refs">
+<ol>
+  <li id="r1">A.&nbsp;O.&nbsp;Benz, C.&nbsp;Monstein, H.&nbsp;Meyer et&nbsp;al. (2009).
+    <em>A World-Wide Net of Solar Radio Spectrometers: e-CALLISTO.</em> Earth, Moon, and Planets 104, 277&ndash;285.
+    <a href="https://doi.org/10.1007/s11038-008-9267-6">doi:10.1007/s11038-008-9267-6</a>.</li>
+  <li id="r2">The e-CALLISTO network — International Network of Solar Radio Spectrometers.
+    <a href="http://www.e-callisto.org/">http://www.e-callisto.org/</a> (data archive:
+    <a href="http://soleil.i4ds.ch/solarradio/">soleil.i4ds.ch/solarradio</a>).</li>
+  <li id="r3">Classification of solar radio bursts (Types I&ndash;V), after J.&nbsp;P.&nbsp;Wild and
+    the Zurich/ETH scheme; see e.g. M.&nbsp;J.&nbsp;Reid &amp; H.&nbsp;S.&nbsp;Ratcliffe (2014),
+    <em>A review of solar type III radio bursts</em>, Res. Astron. Astrophys. 14, 773.
+    <a href="https://arxiv.org/abs/1404.6117">arXiv:1404.6117</a>.</li>
+  <li id="r4">Recent machine-learning studies of e-CALLISTO spectra (2025&ndash;2026), including CNN
+    and object-detection (YOLO) burst detection and transfer-learning for Type&nbsp;II/III
+    identification; e.g. <a href="https://arxiv.org/abs/2512.11487">arXiv:2512.11487</a>.</li>
+  <li id="r5">S.&nbsp;Ioffe &amp; C.&nbsp;Szegedy (2015), <em>Batch Normalization</em>,
+    <a href="https://arxiv.org/abs/1502.03167">arXiv:1502.03167</a>;
+    D.&nbsp;P.&nbsp;Kingma &amp; J.&nbsp;Ba (2015), <em>Adam: A Method for Stochastic Optimization</em>,
+    <a href="https://arxiv.org/abs/1412.6980">arXiv:1412.6980</a>.</li>
+  <li id="r6">NOAA Space Weather Prediction Center — GOES X-ray flux and geomagnetic indices.
+    <a href="https://www.swpc.noaa.gov/">https://www.swpc.noaa.gov/</a>.</li>
+</ol>
+</div>
+
+<footer>
+  space-ml-lab · Project&nbsp;P3 · This report describes an independent research project and reports
+  candidate results only; nothing here constitutes a confirmed scientific discovery. Data courtesy
+  of the e-CALLISTO network.
+</footer>
+
+</div>
+</body>
+</html>

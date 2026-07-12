@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Large, regenerable binary artifacts (reproduce by running the pipelines)
+*.npz
+*.pt
+
+# Secrets — never commit credentials
+.ghtoken
+*.token
+.env
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
