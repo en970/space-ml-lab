@@ -1,7 +1,7 @@
 # space-ml-lab
 
 **Live reports (GitHub Pages):** https://en970.github.io/space-ml-lab/
-**Full technical report (LaTeX, PDF, 26 pp):** [`reports/space-ml-lab-reports.pdf`](reports/space-ml-lab-reports.pdf)
+**Full technical report (LaTeX, PDF, 33 pp, all five projects):** [`reports/space-ml-lab-reports.pdf`](reports/space-ml-lab-reports.pdf)
 
 An independent research repository applying machine learning to open space-science data
 (ESA/NASA archives, stellar catalogues, and radio observations), with an emphasis on

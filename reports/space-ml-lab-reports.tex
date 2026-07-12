@@ -71,14 +71,14 @@
 \vspace{2.0cm}
 \begin{minipage}{0.82\textwidth}
 \small
-\noindent\textbf{Preface.} This volume collects three independent, self-contained
+\noindent\textbf{Preface.} This volume collects five independent, self-contained
 technical reports produced within the \texttt{space-ml-lab} project. Each report
 describes a reproducible machine-learning pipeline built on real, openly available
 space-science data --- \emph{Gaia} DR3 astrometry and photometry, SDSS DR17
-optical spectra, and e-CALLISTO solar radio dynamic spectra --- and each can be
-re-run locally from public archives. The three studies apply unsupervised
-clustering, self-supervised anomaly detection, and supervised deep learning,
-respectively. Throughout, the emphasis is on honest, transparent reporting: the
+optical spectra, e-CALLISTO solar radio dynamic spectra, and TESS stellar light
+curves --- and each can be re-run locally from public archives. The studies span
+unsupervised clustering, self-supervised anomaly detection, and supervised deep
+learning. Throughout, the emphasis is on honest, transparent reporting: the
 results presented here are candidate-level and method-validating, not confirmed
 scientific discoveries. Data provenance, quality cuts, failure modes, and caveats
 are stated explicitly so that every claim can be independently reproduced and
@@ -1016,6 +1016,192 @@ the same pipeline in the cloud.
   \url{https://arxiv.org/abs/1412.6980}
   \item NOAA Space Weather Prediction Center --- GOES X-ray flux and geomagnetic
   indices. \url{https://www.swpc.noaa.gov/}
+\end{enumerate}
+
+\chapter{Unsupervised Search for Anomalous Stellar Light Curves in TESS with a Convolutional Autoencoder}
+
+\section*{Abstract}
+The majority of machine-learning work on TESS light curves is supervised transit
+detection; genuine discoveries, however, often lie in the anomalous tail --- objects
+that fit no template, such as the aperiodic deep dips of Boyajian's Star. We present a
+fully local, reproducible pipeline for \emph{unsupervised} discovery of unusual light
+curves. A one-dimensional convolutional autoencoder learns a 16-dimensional
+representation of \textbf{700} real TESS QLP light curves; each object is then ranked by
+two complementary detectors --- the autoencoder reconstruction error and an Isolation
+Forest on the latent embeddings --- combined with robust median/MAD $z$-scores. The
+ranking surfaces high-amplitude periodic variables, deep isolated dips, and high-scatter
+stars; \textbf{129} of 700 objects exceed the anomaly threshold. All light curves are real.
+
+\section{Introduction}
+A supervised classifier can, by construction, only recover the classes it was trained on.
+For discovery --- new variability, rare eclipses, instrumental pathologies --- the objects
+of interest are precisely those absent from any label set. Unsupervised anomaly detection
+models the empirical distribution of typical light curves and quantifies deviation from
+it. The canonical motivation is KIC~8462852 (Boyajian's Star), whose aperiodic, deep,
+irregular dimmings fit no known class and were found by human inspection.
+
+\section{Data}
+We use QLP (Quick-Look Pipeline) high-level science products, compact FFI-derived light
+curves, retrieved through MAST with \texttt{astroquery} and read with \texttt{lightkurve}.
+To obtain a bounded sample of distinct stars we take a cone of radius $1.1^\circ$ centred
+on $(\alpha,\delta)=(90^\circ,-66.56^\circ)$ near the southern ecliptic pole, restricted
+to TESS Sector~67. Of 917 available products, \textbf{700} distinct light curves were
+downloaded and cached. Each is normalised to fractional flux, flattened with a wide
+running-median filter that preserves sharp features, resampled to $L=512$ points, and
+median-subtracted.
+
+\section{Methods}
+A 1-D convolutional autoencoder $f_\theta = g \circ h$ compresses each light curve
+$x \in \mathbb{R}^{L}$ to a latent code $z = h(x) \in \mathbb{R}^{16}$ and reconstructs
+$\hat{x}=g(z)$, trained self-supervised to minimise
+\[ \mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N}\lVert x_i - \hat{x}_i\rVert_2^2 . \]
+Anomalies are ranked by reconstruction error
+$e_i = \tfrac{1}{L}\lVert x_i - \hat{x}_i\rVert_2^2$ (deviation from the learned manifold)
+and by an Isolation Forest (300 trees) on the latents, with score
+$s(z)=2^{-\mathbb{E}[h(z)]/c(n)}$. The two signals are combined as robust $z$-scores,
+\[ Z(v) = \frac{v - \operatorname{median}(v)}{1.4826\,\operatorname{MAD}(v)},
+   \qquad C_i = Z(e_i) + Z\!\big(s(z_i)\big). \]
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/p4_anomalies.png}
+\caption{The twelve highest-ranked anomalies (red) against a typical light curve (grey):
+high-amplitude periodic variables (e.g.\ TIC~41170667, $C=143$), deep isolated dips, and
+high-scatter stars. The typical curve is essentially flat on the same scale.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{figs/p4_recon_error_hist.png}
+\caption{Distribution of autoencoder reconstruction error (log count): a sharp low-error
+peak --- the population the model learned --- with a long high-error tail isolated by the
+robust threshold.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{figs/p4_latent_tsne.png}
+\caption{A t-SNE projection of the 16-D latent space coloured by combined anomaly score,
+with flagged anomalies ringed; the most anomalous objects lie in the sparse periphery.}
+\end{figure}
+
+\section{Results and caveats}
+Of the 700 objects, 129 exceed the combined-score threshold ($C_i>4$) and 60 exceed an
+independent robust reconstruction-error threshold. The top-ranked objects are recognisable
+variable-star types and dippers --- real, known classes that are simply rare within this
+sample. The method ranks the unusual; it does not certify novelty. A real anomaly tail is
+dominated by instrumental artefacts (momentum-dump residuals, scattered light, blends), so
+the pipeline is a triage tool: converting rankings into candidates requires cross-matching
+(SIMBAD, VSX, the TESS input catalogue), target-pixel inspection, and ideally an
+active-learning loop.
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[leftmargin=2em]
+  \item G.\ R.\ Ricker et al.\ (2015). \emph{The Transiting Exoplanet Survey Satellite
+  (TESS).} JATIS 1, 014003. \url{https://doi.org/10.1117/1.JATIS.1.1.014003}
+  \item Lightkurve Collaboration (2018). \emph{Lightkurve: Kepler and TESS time series
+  analysis in Python.} ascl:1812.013. \url{https://docs.lightkurve.org}
+  \item C.\ X.\ Huang et al.\ (2020). \emph{Photometry of 10 Million Stars from the First
+  Two Years of TESS Full-Frame Images (QLP).} RNAAS 4, 204.
+  \url{https://archive.stsci.edu/hlsp/qlp}
+  \item F.\ T.\ Liu, K.\ M.\ Ting, \& Z.-H.\ Zhou (2008). \emph{Isolation Forest.}
+  IEEE ICDM, 413--422. \url{https://doi.org/10.1109/ICDM.2008.17}
+  \item T.\ S.\ Boyajian et al.\ (2016). \emph{Where's the Flux? (KIC 8462852).}
+  MNRAS 457, 3988. \url{https://doi.org/10.1093/mnras/stw218}
+  \item D.\ Giles \& L.\ Walkowicz (2019). \emph{Systematic serendipity: a test of
+  unsupervised machine learning as a method for anomaly detection.} MNRAS 484, 834.
+  \url{https://doi.org/10.1093/mnras/stz028}
+\end{enumerate}
+
+
+\chapter{Detecting Single-Transit Long-Period Planets in TESS with a 1-D CNN Trained by Synthetic Injection}
+
+\section*{Abstract}
+Standard transit search (Box-Least-Squares) assumes periodicity and requires at least two
+transits; a planet whose period exceeds the $\sim$27-day TESS sector transits only once and
+is missed by automated pipelines --- precisely the regime in which Planet Hunters TESS
+finds many of its discoveries. We train a 1-D convolutional neural network to recognise a
+\emph{single} transit in a light-curve window, using \textbf{synthetic injection}: analytic
+transit signals from \texttt{batman} are injected into real, quiet TESS light curves to
+build an unlimited, perfectly labelled training set. On a held-out, star-disjoint synthetic
+test set the detector reaches \textbf{ROC-AUC $=0.998$}. A full injection-recovery analysis
+shows completeness rising monotonically from $\sim$33\% at $\mathrm{SNR}=4$ to essentially
+100\% above $\mathrm{SNR}\approx15$ (depth $\gtrsim350$\,ppm).
+
+\section{Introduction}
+The Box-Least-Squares algorithm and its ML successors phase-fold a light curve on a trial
+period and require the transit to repeat. For a planet with orbital period longer than the
+observing baseline (a single 27-day TESS sector), only one transit occurs, so periodic
+search has nothing to fold and the event is discarded. These long-period systems are
+scientifically valuable and are exactly where citizen scientists (Planet Hunters TESS)
+contribute most of their by-eye discoveries. We treat single-transit detection as
+supervised classification of light-curve windows and solve label scarcity with synthetic
+injection.
+
+\section{Data and methods}
+We use real TESS two-minute (SPOC) light curves for a set of 16 stars across multiple
+sectors (32 light curves), cut into two-day windows resampled to 512 points, giving 324
+real background windows; the train/test split is \emph{by star} (12 for training, 4 held
+out) so no star appears in both. Positive examples inject Mandel \& Agol (2002) transit
+models (via \texttt{batman}) with randomised depth ($\delta \approx (R_p/R_\star)^2$),
+duration, impact parameter, and epoch; negatives are quiet windows and realistic artefacts.
+This yields 6{,}000 training and 4{,}000 test examples with injected signal-to-noise
+$\mathrm{SNR}\approx \delta\sqrt{n_{\mathrm{in}}}/\sigma$. A 1-D CNN maps each window to a
+transit probability (binary cross-entropy, Adam, 30 epochs, Apple-MPS); sensitivity is
+measured by ROC-AUC and by injection-recovery (completeness versus depth and SNR).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figs/p5_injection_example.png}
+\caption{The training signal. Top: a real quiet TESS window (TIC~234501204, Sector~2).
+Bottom: the same window after injecting a synthetic single transit (depth 4572\,ppm,
+duration 8\,h, impact parameter 0.29); the \texttt{batman} analytic model (red) overlays
+the injected data (blue). Backgrounds are real; transits are synthetic and exactly labelled.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/p5_roc.png}
+\caption{Receiver-operating-characteristic curve on the held-out, star-disjoint test set
+(AUC $=0.998$); at the operating threshold the false-positive rate is 0.016 and the
+completeness is 0.977.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/p5_recovery_curve.png}
+\caption{Injection-recovery. Completeness rises monotonically with signal strength (from
+$\sim$33\% at $\mathrm{SNR}=4$, through $\sim$82\% at $\mathrm{SNR}=8$, to essentially 100\%
+above $\mathrm{SNR}\approx15$) and with transit depth ($\sim$81\% at 131\,ppm to $\sim$100\%
+above 341\,ppm) --- the expected, physically sensible sensitivity of a transit search.}
+\end{figure}
+
+\section{Caveats}
+The transits are synthetic; the method is validated by injection-recovery, and applying the
+trained detector to real data yields \emph{candidates}, not detections. A single event has
+no period and no confirming second transit, so the real-data false-positive rate is high
+(grazing eclipsing binaries, stellar variability, systematics); strict vetting ---
+odd/even and secondary-eclipse checks where possible, and neighbour-pixel analysis given
+TESS's $\sim$21\,arcsec pixels --- is essential. The 16-star background is a modest sample
+of real noise; a production search would draw backgrounds from thousands of stars.
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[leftmargin=2em]
+  \item G.\ R.\ Ricker et al.\ (2015). \emph{The Transiting Exoplanet Survey Satellite
+  (TESS).} JATIS 1, 014003. \url{https://doi.org/10.1117/1.JATIS.1.1.014003}
+  \item L.\ Kreidberg (2015). \emph{batman: BAsic Transit Model cAlculatioN in Python.}
+  PASP 127, 1161. \url{https://doi.org/10.1086/683602}
+  \item K.\ Mandel \& E.\ Agol (2002). \emph{Analytic Light Curves for Planetary Transit
+  Searches.} ApJ 580, L171. \url{https://doi.org/10.1086/345520}
+  \item Lightkurve Collaboration (2018). \emph{Lightkurve.} ascl:1812.013.
+  \url{https://docs.lightkurve.org}
+  \item G.\ Kov\'acs, S.\ Zucker, \& T.\ Mazeh (2002). \emph{A box-fitting algorithm in the
+  search for periodic transits (BLS).} A\&A 391, 369.
+  \url{https://doi.org/10.1051/0004-6361:20020802}
+  \item N.\ L.\ Eisner et al.\ (2021). \emph{Planet Hunters TESS~I: results for the first
+  two years.} MNRAS 501, 4669. \url{https://doi.org/10.1093/mnras/staa3739}
 \end{enumerate}
 
 \end{document}
