@@ -81,3 +81,23 @@ each project's report.
 All results reported here are candidate-level and method-validating; none constitute a confirmed
 scientific discovery. Data provenance, quality cuts, and failure modes are stated explicitly so
 that every claim can be independently reproduced and scrutinised.
+
+## The premise, tested
+
+This laboratory is organised around the claim that discovery in open archives remains open to an
+individual working on modest compute. That claim is measured rather than assumed in a companion
+repository, [**archival-discovery-search**](https://github.com/en970/archival-discovery-search),
+which evaluates four discovery routes with a kill criterion fixed before each measurement ran.
+
+Three close. The AAVSO Variable Star Index already carries about 80% of Gaia DR3's variability
+catalogue, so what is missing from it is untranscribed published objects rather than discoveries.
+The 1,777,356 Gaia sources with epoch photometry but no variability classification show *less*
+scatter than ordinary stars, not more. The comet route could not be assessed at all, because its
+reporting channel was unreachable.
+
+The fourth passes its test: known irregular satellites of Uranus and Neptune are recovered blind
+from public archival imagery with sub-arcsecond astrometry, nineteen detections across five
+nights and two telescopes. It is bounded all the same — injection and recovery place its 50%
+completeness at the same magnitude the surveys that took those frames already reached.
+
+No object was discovered, and ten errors made during the work are recorded rather than removed.
