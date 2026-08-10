@@ -21,7 +21,20 @@ of their *by-eye* discoveries. On the ML side it is under-served — a clear gap
 5. **Vet:** depth/duration consistency, absence of a secondary eclipse, neighbour-pixel checks
    (false-positive rejection is critical given TESS's ~21″/pixel blending).
 
-## Output & contribution
+## Status: detector validated, real-data scan returned nothing
+
+The detector works on synthetic data — ROC-AUC 0.998 on the held-out test set, with a full
+injection-recovery curve in `outputs/recovery_curve.png`. That is method validation, and the
+transits it was trained and tested on are synthetic.
+
+Applied to real light curves, **the scan produced zero candidates**: `outputs/candidates.csv`
+contains a header row and nothing else. Recorded here because an empty output file is otherwise
+indistinguishable from a scan that was never run. Which of the two this is has not been
+established — the sectors scanned and the operating threshold used are not written down, so it
+cannot presently be said whether this is a null result or an incomplete run. Resuming the track
+means re-running the scan with both recorded.
+
+## Output & contribution (as originally planned)
 - A **candidate catalog** of monotransit planets → submission to **ExoFOP-TESS** + **RNAAS**.
 
 ## Risks

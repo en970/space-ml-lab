@@ -24,7 +24,20 @@ object.
 5. **Vet:** remove instrumental artefacts / eclipsing binaries / known variables;
    cross-match SIMBAD/VSX.
 
-## Output & contribution
+## Status: triage built, vetting never run
+
+`outputs/anomaly_ranking.csv` holds **700 ranked light curves**. Step 5 above — the vetting and
+SIMBAD/VSX cross-match that turns a ranking into candidates — **was not carried out**, so
+nothing here is a candidate. The report says the same thing: the pipeline is a triage tool.
+
+**The stated goal below is also no longer reachable, and that was measured rather than guessed.**
+A sibling project, [archival-discovery-search](https://github.com/en970/archival-discovery-search),
+counted what the AAVSO Variable Star Index already holds: about 80% of Gaia DR3's variability
+catalogue and ~85% of ZTF's. What is missing from VSX is untranscribed *published* objects, so a
+submission from this ranking would be data entry rather than discovery. If this track is resumed,
+the target has to change.
+
+## Output & contribution (as originally planned)
 - A **candidate catalog** of unusual variables → submission of new variables to **AAVSO VSX**.
 - **Zenodo DOI** + **RNAAS**.
 
