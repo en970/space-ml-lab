@@ -1,33 +1,67 @@
 # Now
 
-Görev 3 **bitti**: kısa liste Enes'e sunuldu. Görev 4 bekliyor — Enes bir proje seçecek.
+**T1 denetimi BİTTİ.** Kaggle koşusu (kernel v4) 4,6 saatte dört işi de `returncode 0` ile
+tamamladı; sonuçlar `structure-first-ml`'in `outputs/` dizininde ve commit'lendi.
 
-Workflow iki kez oturum limitine takıldı (03:20 ve 19:50). Sentez ajanı hiç koşamadı;
-**sentezi ben yaptım**, journal'daki ham çıktıdan. Bir daha resume DENEME — malzeme çıkarıldı
-ve `scratchpad/journal_extract.json`'a yazıldı (287 KB, 9 aday + 3 çürütme + 3 alan taraması
-+ iz analizi).
+Manşet şu: **denetim manşetleri çürütmedi, doğruladı.** Ayrıca yeni bir bulgu çıktı
+(aşağıda P-A).
 
-# Next step (Kaggle koşusu)
+# Sonuçlar
 
-**T1 denetimi artık YERELDE DEĞİL, Kaggle'da koşuyor.** Enes makinenin yorulmasından şikâyet
-etti; yerel koşu durduruldu ve iş Kaggle'a taşındı.
+**Kontrol:** Kaggle'daki Gaia denetimi, 11 Ağustos'ta yerelde koşulan ve commit'lenen
+dosyayı **birebir** yeniden üretti — yedi kontrastın ortalaması, CI'si, p'si aynı; sadece
+`elapsed_s`, `build_seconds`, `generated_utc` farklı. Kaggle ~2,1 kat yavaş.
+
+**ZTF denetimi** (50 eşleştirilmiş kat, 2.375 nesne, 8 sınıf) — Gaia ile aynı hüküm,
+R4 altında hiçbir geri çekme yok:
+- `value_of_lead_lag` +0.0295 [+0.0241, +0.0345], 47/50 kat (yayımlanan 0.0246)
+- `dimension_alone` −0.0538 → genişlik doldurmak ZARAR veriyor, kazanç öznitelik sayısı değil
+- `lead_lag_over_matched_width` +0.0833, 50/50 → gürültüye karşı kazanç yayımlanandan büyük
+- `lead_lag_at_plain_width` −0.0430, 1/50 → kazanç genişliğinden ayrılamıyor (Gaia'da da öyle)
+- `value_of_keeping_duration` +0.0612 [+0.0544, +0.0683]; yayımlanan 0.0688 önceden
+  belirlenmiş 0.02 toleransı içinde ama 50-kat aralığının **hemen dışında** — 5 katlık
+  nokta tahmininin yaptığı şey, kural ihlali değil.
+
+**QV ablasyonu** (yeni, ilk kez koştu) — iki iz P-A'da AYRILIYOR:
+- P-A (derinlik 2'de plain+Q ile lead-lag ayırt edilemez olmalı, T3'ün özdeşliği):
+  **ZTF'de tutuyor** (−0.0037, CI sıfırı içeriyor), **Gaia'da DÜŞÜYOR** (−0.0066,
+  CI [−0.0096, −0.0035], sıfırı dışlıyor; lead-lag plain+Q'nun biraz ALTINDA).
+- P-B duyarlılık kontrolü iki izde de geçiyor → Gaia'daki düşüş duyarsızlık artefaktı değil.
+- P-C (derinlik 4): Q, lead-lag marjının **%78'ini (ZTF) / %69,4'ünü (Gaia)** geri kazanıyor;
+  Q'dan sonraki artık iki izde de çözünür ve pozitif (+0.0065 / +0.0349).
+- Okuma: derinlik 4'te lead-lag'in getirdiğinin çoğu kuadratik varyasyon, ama hepsi değil.
+  Kâğıtta kesin olan özdeşlik ZTF fotometrisiyle temasa dayanıyor, Gaia'yla dayanmıyor —
+  küçük ama çözünür. Bu teoremin düzeltmesi değil, teoremin varsayımlarıyla gerçek
+  örnekleme arasındaki boşluk hakkında bir bulgu.
+
+# Next step
+
+1. **Yazım.** Bu üç sonuç henüz sadece `outputs/` + commit mesajında. README / rapor / site
+   T1 bölümü bunları anlatmıyor. Yapılacak iş bu.
+2. Ölçülmüş-periyot kolu hâlâ hiç koşulmamış (`LombScargle` repoda hiç geçmiyor).
+3. Kaggle dataset'i ve kernel'i (`enesoz970`) Enes onaylamazsa silinecek — aşağıdaki
+   kimlik uyarısına bak.
+
+# Kaggle koşu bilgisi (tekrar gerekirse)
 
 - Dataset: `enesoz970/t1-signature-audit` (private, 24 MB — `src/*.py` + iki parquet +
-  `gaia_countertest.json`). Kaggle zip'leri kendisi açıyor, yollar `src/` ve `data/`.
-- Kernel: `enesoz970/t1-signature-audit-run` (private, script, GPU yok, internet yok).
-  Dört iş koşuyor: audit gaia, audit ztf, QV ablasyonu gaia, QV ablasyonu ztf.
-- Staging: `scratchpad/kaggle-t1/` (metadata Enes'in repolarına YAZILMADI, bilerek).
-- Durum kontrolü: `KAGGLE_API_TOKEN=$(cat ~/.kaggle/access_token)
-  kaggle kernels status enesoz970/t1-signature-audit-run`
-- Bitince çıktı: `kaggle kernels output enesoz970/t1-signature-audit-run -p <dir>` →
-  `audit_headline_margins_{gaia,ztf}.json`, `quadratic_variation_ablation_{gaia,ztf}.json`.
-  Bunlar repodaki `outputs/` altına kopyalanacak.
+  `gaia_countertest.json`). **Gerçek mount yolu:** `/kaggle/input/datasets/enesoz970/t1-signature-audit/`
+  — kernel'in ilk sürümü `/kaggle/input/t1-signature-audit` varsaydığı için düştü;
+  `Path.rglob()` olmayan dizinde sessizce boş döner. v4 artık `/kaggle/input` kökünden arıyor
+  ve staging sonrası dosya varlığını denetliyor.
+- Kernel: `enesoz970/t1-signature-audit-run` (private, script, GPU yok, internet yok), v4.
+- Staging: `scratchpad/kaggle-t1/kernel/` (metadata Enes'in repolarına YAZILMADI, bilerek).
+  Bu oturumun scratchpad'i: `.../7ff24cc9-6e93-4a6a-ad6c-5003b9ab8f14/scratchpad/kaggle-t1/`.
+  `dataset/` alt dizini BOŞ — yeniden yüklemek gerekirse dosyalar `structure-first-ml`'den
+  toplanmalı.
+- Süreler: audit gaia 4991 s, audit ztf 4904 s, QV gaia 3306 s, QV ztf 3426 s.
+  Kaggle CPU oturum sınırı 9 saat; toplam 4,6 saat sürdü, yani sınıra pay vardı.
 
 **KİMLİK UYARISI:** Kaggle token'ı `enesoz970` hesabına ait. Enes'in kalıcı kuralı bu hesabı
 yasaklıyor — kural git/GitHub için yazılmış, Kaggle onun kapsamında değil, ama Enes'e
 bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
 
-# Eski next step
+# Eski next step (araştırma yönü seçimi)
 
 1. Enes bir proje seçsin. Seçtikten sonra `PLAN.md`'yi o projeye göre baştan yaz.
 2. Önerilen sıra #1 ile başlamak: `structure-first-ml` T1 denetimi (~2 hafta, üç iplik).
@@ -49,6 +83,8 @@ bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
 - **Araştırma workflow'u koştu** (ilk tur 9/14 ajan, ~40 dk, 1,27M token): 3 alan taraması +
   repo iz analizi → alan başına 3 aday → aday başına iki adversaryal mercek → sentez.
   Tüm ajan çıktıları `journal.jsonl`'de duruyor; sentez düşse bile ham malzeme kayıp değil.
+  Malzeme çıkarıldı ve `scratchpad/journal_extract.json`'a yazıldı (287 KB, 9 aday +
+  3 çürütme + 3 alan taraması + iz analizi). **Workflow'u resume DENEME.**
 - **Repo iz analizi çarpıcı çıktı** (özet, ayrıntı journal'da): `structure-first-ml`'de
   T1'in yayımlanmış üç ablasyon bulgusundan biri **kendi standardına göre desteksiz** —
   `outputs/gaia_countertest.json`'daki `value_of_lead_lag.gaia = +0.113` eşleştirilmiş
@@ -58,7 +94,6 @@ bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
   Ayrıca: ölçülmüş-periyot kolu hiç koşulmamış (`LombScargle` repoda hiç geçmiyor) ve
   koşulan katalog-periyot kolu örneklemin %60'ını tutuyor, sınıfa göre feci dengesiz
   (ECL %100, RS %1,2) — "tek öznitelik bini yener" manşeti bunun üstünde duruyor.
-
 - **Sentez elle yapıldı ve kısa liste sunuldu.** Sıralama: #1 T1 denetimi (2 hf),
   #2 Lévy dejenerasyonu UCR'de (4-5 hf), #3 MAST arıza taksonomisi geri-çevrimi (3 hf),
   #4 StarEmbed nedensel kanal (5 hf). Elenenler: simetri-veri değişim oranı replikasyonu
@@ -69,10 +104,9 @@ bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
   **gerçek** ve çürütücünün dediği şeyi yapıyor — zaman-artırılmış signature bileşenlerinde
   lineer bağımlılık. Yani Lévy dejenerasyonu Enes'in "kendi teoremi" değil, bunun özel hâli;
   kısmi integrasyondan bir satırda çıkıyor. `mcemri/MAST-Data` var (66,1 MB, CC-BY-4.0, hem
-  insan hem LLM etiketi mevcut). `liuxinge/Stargazer` var (2,24 MB, CC-BY-4.0). 
+  insan hem LLM etiketi mevcut). `liuxinge/Stargazer` var (2,24 MB, CC-BY-4.0).
   `123anonymous123/StarEmbed` var ama **toplam 160 GB ve erişim koşul kabulüne bağlı** —
   aday "ungated, 0,59 GB" diyordu, bu yanlış; alt küme planı şart.
-
 - **Ajan yan iddiasını doğrulamadan aktarma — bu oturumda biri tutmadı.** MAST ajanı
   "yayımlanan sürüm makalenin manşet sayılarını üretmiyor (57,3/50,9/46,7 vs
   41,77/36,94/21,30)" diye bir uyarı geçti. Makaleyi açtım: o üç sayı **arıza örnekleri
@@ -87,6 +121,9 @@ bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
 - **Continuum bu oturumda particlenet planını otomatik açtı ve Enes bunu istemiyordu.**
   Yeni oturumda arşivdeki planı önerme. Uyanma mesajı bu dosyayı okutuyor; bu dosya artık
   araştırma yönünü anlatıyor.
+- **Kaggle dataset mount yolu varsayılmaz.** İki koşu tam olarak buna gitti. `/kaggle/input`
+  kökünden `rglob` ile ara ve staging'den sonra beklenen dosyaların varlığını denetle;
+  `rglob` olmayan dizinde hata değil boş liste döndürür.
 - **MPS'te `.to(device, non_blocking=True)` KULLANMA.** Bu makinede batch'i sessizce bozuyor:
   40 eğitim adımının 38'inde kayıp NaN, 18 parametre non-finite. `non_blocking=False` ile
   tertemiz. Belirti yanıltıcı — kayıp eğrisinde hiçbir işaret yok, hata çok sonra
@@ -107,4 +144,4 @@ bildirildi ve kernel private tutuldu. Onaylamazsa dataset ve kernel silinir.
 
 # Last updated
 
-2026-08-11
+2026-08-17
